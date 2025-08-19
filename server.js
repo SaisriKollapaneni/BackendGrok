@@ -2,30 +2,31 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import axios from 'axios';
 import dotenv from 'dotenv';
+import cors from 'cors';
 
 dotenv.config();
 
 const app = express();
+
+app.use(cors());
 app.use(bodyParser.json());
 
 const API_KEY = process.env.XAI_API_KEY;
 
 app.post('/draftemail', async (req, res) => {
-  const { lead, notes } = req.body;
+  const lead = req.body;
 
-  if (!lead || !notes) {
-    return res.status(400).json({ error: 'Missing lead or notes data' });
+  if (!lead) {
+    return res.status(400).json({ error: 'Missing lead data' });
   }
 
   const prompt = `
 Given the following lead information and notes, provide:
-A personalized email draft for outreach including their name, company, and any relevant details.
+A personalized email draft for outreach including their name, company, interactions with them and any relevant details.
 
 Lead Info:
 ${JSON.stringify(lead, null, 2)}
 
-Notes:
-${notes}
 
 Format your response as JSON:
 {
@@ -71,14 +72,14 @@ Format your response as JSON:
 });
 
 app.post('/providescore', async (req, res) => {
-  const { lead, notes } = req.body;
+  const lead = req.body;
 
-  if (!lead || !notes) {
+  if (!lead) {
     return res.status(400).json({ error: 'Missing lead or notes data' });
   }
 
   const prompt = `
-Given the following lead information and notes, provide:
+Given the following lead information with name, company and interactions and more, provide:
 1) A lead qualification score (0-100) with reasons.
 
 
@@ -86,7 +87,6 @@ Lead Info:
 ${JSON.stringify(lead, null, 2)}
 
 Notes:
-${notes}
 
 Format your response as JSON:
 {
